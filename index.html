@@ -22,6 +22,20 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
 .note .date{font-size:10px;letter-spacing:.16em;color:#a1816c;text-transform:uppercase}
 .note h3{font-size:23px;font-weight:400;line-height:1.2;margin:13px 0}
 .note p{font-size:16px;line-height:1.8;white-space:pre-wrap;margin:0;color:#655347}
+.photo-layout{position:relative;margin:22px auto 8px;max-width:430px;height:230px}
+.photo-layout img{display:block;object-fit:cover;background:#eee2d5;border:8px solid #fffdf8;box-shadow:0 7px 18px #59402a25;position:absolute}
+.photo-layout.one{height:auto;min-height:120px;display:flex;justify-content:center}
+.photo-layout.one img{position:relative;width:min(82%,330px);height:220px;transform:rotate(-2.5deg)}
+.photo-layout.two img{width:62%;height:190px;top:18px}
+.photo-layout.two img:first-child{left:3%;transform:rotate(-5deg);z-index:1}
+.photo-layout.two img:last-child{right:3%;top:34px;transform:rotate(5deg)}
+.photo-layout.three img{height:185px}
+.photo-layout.three img:first-child{left:2%;top:20px;width:58%;transform:rotate(-4deg);z-index:2}
+.photo-layout.three img:nth-child(2){right:2%;top:4px;width:43%;height:105px;transform:rotate(4deg);z-index:1}
+.photo-layout.three img:nth-child(3){right:2%;bottom:2px;width:43%;height:105px;transform:rotate(-3deg);z-index:3}
+.photo-preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.photo-preview img{width:76px;height:76px;object-fit:cover;border:5px solid white;box-shadow:0 3px 10px #59402a22;transform:rotate(-2deg)}
+.photo-help{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
 .signature{font-size:13px;font-style:italic;color:#9a7866;text-align:right;margin-top:20px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 18px;border:1px dashed var(--line);background:#fff9f1a8}
 .letter{margin:58px auto 0;max-width:720px;padding:30px 28px;background:#f8efe2;border:1px solid #e5d5c2;box-shadow:var(--shadow);text-align:center;position:relative}
@@ -74,6 +88,7 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
     <div id="editorArea" class="hidden">
       <label class="field">Título<input id="noteTitle" maxlength="90" placeholder="Ej. Hoy vi algo bonito"></label>
       <label class="field">Tu pensamiento<textarea id="noteBody" maxlength="1800" placeholder="Escribe eso que te hizo recordarla..."></textarea></label>
+      <label class="field">Fotografías del recuerdo<input id="notePhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple><div class="photo-help">Puedes elegir hasta 3 fotos. Si agregas fotos al editar, reemplazarán las anteriores. Máximo 5 MB por foto.</div><div id="photoPreview" class="photo-preview"></div></label>
       <div class="actions">
         <button class="primary" id="publishBtn">Publicar nota</button>
         <button class="primary hidden" id="saveEditBtn">Guardar cambios</button>
@@ -95,6 +110,7 @@ const statusEl = document.getElementById("status");
 let isLoggedIn = false;
 let editingId = null;
 let currentNotes = [];
+let selectedPhotos = [];
 
 const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setLoggedIn(on){
@@ -113,21 +129,82 @@ function renderNotes(rows){
   notesEl.innerHTML=currentNotes.map((n,i)=>{
     const date = n.created_at ? new Date(n.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}) : 'Un recuerdo';
     const controls = isLoggedIn ? `<div class="note-actions"><button class="note-action" data-edit="${escapeHTML(n.id)}">Editar</button><button class="note-action delete" data-delete="${escapeHTML(n.id)}">Eliminar</button></div>` : '';
-    return `<article class="note" style="--tilt:${i%2?'.45':'-.45'}deg"><div class="date">${escapeHTML(date)}</div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.body)}</p><div class="signature">— Alguien que piensa en ti</div>${controls}</article>`;
+    const photos = Array.isArray(n.image_urls) ? n.image_urls.filter(url=>typeof url==="string" && /^https:\/\//i.test(url)).slice(0,3) : [];
+    const photoMarkup = photos.length ? `<div class="photo-layout ${photos.length===1?'one':photos.length===2?'two':'three'}">${photos.map(url=>`<img src="${escapeHTML(url)}" alt="Fotografía de este recuerdo" loading="lazy">`).join("")}</div>` : '';
+    return `<article class="note" style="--tilt:${i%2?'.45':'-.45'}deg"><div class="date">${escapeHTML(date)}</div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.body)}</p>${photoMarkup}<div class="signature">— Alguien que piensa en ti</div>${controls}</article>`;
   }).join("");
   notesEl.querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>startEdit(btn.dataset.edit)));
   notesEl.querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",()=>deleteNote(btn.dataset.delete)));
 }
 async function loadNotes(){
   if(!client)return;
-  const {data,error}=await client.from("notes").select("id,title,body,created_at").eq("published",true).order("created_at",{ascending:false});
+  const {data,error}=await client.from("notes").select("id,title,body,created_at,image_urls").eq("published",true).order("created_at",{ascending:false});
   if(error){statusEl.textContent="No se pudieron cargar las notas. Revisa la conexión y las políticas de lectura.";return;}
   renderNotes(data);
 }
+function getStoragePath(publicUrl){
+  const marker="/storage/v1/object/public/note-photos/";
+  const index=String(publicUrl).indexOf(marker);
+  return index>=0 ? decodeURIComponent(String(publicUrl).slice(index+marker.length)) : null;
+}
+async function uploadPhotos(files){
+  if(!files.length)return [];
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError || !user)throw new Error("No se pudo verificar la sesión.");
+  const urls=[];
+  for(const file of files){
+    const safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80) || "foto";
+    const path=`notes/${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}-${safeName}`;
+    const {error}=await client.storage.from("note-photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+    if(error)throw error;
+    const {data}=client.storage.from("note-photos").getPublicUrl(path);
+    urls.push(data.publicUrl);
+  }
+  return urls;
+}
+async function removePhotos(urls){
+  const paths=(urls||[]).map(getStoragePath).filter(Boolean);
+  if(paths.length){
+    const {error}=await client.storage.from("note-photos").remove(paths);
+    if(error)console.warn("No se pudieron retirar algunas fotos del almacenamiento.",error);
+  }
+}
+document.getElementById("notePhotos").addEventListener("change",event=>{
+  const files=Array.from(event.target.files||[]);
+  const preview=document.getElementById("photoPreview");
+  if(files.length>3){
+    event.target.value="";
+    selectedPhotos=[];
+    preview.innerHTML="";
+    statusEl.textContent="Solo puedes agregar hasta 3 fotos por publicación.";
+    return;
+  }
+  const tooLarge=files.find(file=>file.size>5*1024*1024);
+  const invalid=files.find(file=>!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type));
+  if(tooLarge || invalid){
+    event.target.value="";
+    selectedPhotos=[];
+    preview.innerHTML="";
+    statusEl.textContent=tooLarge?"Cada foto debe pesar máximo 5 MB.":"Usa imágenes JPG, PNG, WEBP o GIF.";
+    return;
+  }
+  selectedPhotos=files;
+  preview.innerHTML="";
+  files.forEach(file=>{
+    const img=document.createElement("img");
+    img.alt="Vista previa";
+    img.src=URL.createObjectURL(file);
+    preview.appendChild(img);
+  });
+  statusEl.textContent=files.length ? `${files.length} foto(s) seleccionada(s).` : "No se seleccionaron fotos nuevas.";
+});
 function cancelEdit(){
   editingId=null;
   document.getElementById("noteTitle").value="";
   document.getElementById("noteBody").value="";
+  selectedPhotos=[];
+  document.getElementById("notePhotos").value="";
+  document.getElementById("photoPreview").innerHTML="";
   document.getElementById("publishBtn").classList.remove("hidden");
   document.getElementById("saveEditBtn").classList.add("hidden");
   document.getElementById("cancelEditBtn").classList.add("hidden");
@@ -138,6 +215,9 @@ function startEdit(id){
   editingId=note.id;
   document.getElementById("noteTitle").value=note.title || "";
   document.getElementById("noteBody").value=note.body || "";
+  selectedPhotos=[];
+  document.getElementById("notePhotos").value="";
+  document.getElementById("photoPreview").innerHTML="";
   document.getElementById("publishBtn").classList.add("hidden");
   document.getElementById("saveEditBtn").classList.remove("hidden");
   document.getElementById("cancelEditBtn").classList.remove("hidden");
@@ -152,6 +232,7 @@ async function deleteNote(id){
   statusEl.textContent="Eliminando nota...";
   const {error}=await client.from("notes").delete().eq("id",id);
   if(error){statusEl.textContent="No se pudo eliminar. Revisa que tu cuenta tenga permiso para borrar notas.";return;}
+  await removePhotos(note.image_urls || []);
   if(String(editingId)===String(id))cancelEdit();
   statusEl.textContent="La nota se eliminó correctamente.";
   await loadNotes();
@@ -175,9 +256,14 @@ document.getElementById("publishBtn").onclick=async()=>{
   if(!client || !isLoggedIn){statusEl.textContent="Inicia sesión para publicar.";return;}
   const title=document.getElementById("noteTitle").value.trim(),body=document.getElementById("noteBody").value.trim();
   if(!title||!body){statusEl.textContent="Escribe un título y el pensamiento.";return;}
-  statusEl.textContent="Publicando...";
-  const {error}=await client.from("notes").insert({title,body,published:true});
-  if(error){statusEl.textContent="No se pudo publicar. Revisa tu sesión y los permisos de la base de datos.";return;}
+  statusEl.textContent="Subiendo fotos y publicando...";
+  let image_urls=[];
+  try{image_urls=await uploadPhotos(selectedPhotos);}catch(error){
+    statusEl.textContent="No se pudieron subir las fotos. Verifica la configuración de Storage en Supabase.";
+    console.error(error);return;
+  }
+  const {error}=await client.from("notes").insert({title,body,published:true,image_urls});
+  if(error){await removePhotos(image_urls);statusEl.textContent="No se pudo publicar. Revisa los permisos de la base de datos.";return;}
   cancelEdit();
   statusEl.textContent="Tu nota ya está publicada.";
   await loadNotes();
@@ -187,8 +273,21 @@ document.getElementById("saveEditBtn").onclick=async()=>{
   const title=document.getElementById("noteTitle").value.trim(),body=document.getElementById("noteBody").value.trim();
   if(!title||!body){statusEl.textContent="Escribe un título y el pensamiento.";return;}
   statusEl.textContent="Guardando cambios...";
-  const {error}=await client.from("notes").update({title,body}).eq("id",editingId);
-  if(error){statusEl.textContent="No se pudieron guardar los cambios. Revisa que tu cuenta tenga permiso para editar notas.";return;}
+  const previous=currentNotes.find(n=>String(n.id)===String(editingId));
+  let image_urls=previous?.image_urls || [];
+  if(selectedPhotos.length){
+    try{image_urls=await uploadPhotos(selectedPhotos);}catch(error){
+      statusEl.textContent="No se pudieron subir las fotos. Verifica la configuración de Storage en Supabase.";
+      console.error(error);return;
+    }
+  }
+  const {error}=await client.from("notes").update({title,body,image_urls}).eq("id",editingId);
+  if(error){
+    if(selectedPhotos.length)await removePhotos(image_urls);
+    statusEl.textContent="No se pudieron guardar los cambios. Revisa los permisos de la base de datos.";
+    return;
+  }
+  if(selectedPhotos.length)await removePhotos(previous?.image_urls || []);
   cancelEdit();
   statusEl.textContent="Los cambios se guardaron correctamente.";
   await loadNotes();
