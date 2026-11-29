@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4eee4">
+<title>Hay cosas que me recuerdan a ti</title>
+<style>
+:root{--paper:#f7f1e8;--paper2:#fffaf2;--ink:#514137;--muted:#8d7868;--rose:#a66f69;--line:#e8dbca;--shadow:0 18px 55px #59402a16}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#fffaf4 0,#f2e9dc 65%,#eee2d3 100%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
+button,input,textarea,select{font:inherit}.wrap{width:min(920px,92%);margin:auto;padding:28px 0 70px}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.hero{text-align:center;padding:62px 18px 48px;position:relative}
+.flower{font-size:28px;color:#b78d7b;letter-spacing:12px}
+h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700px;margin:20px auto 16px;letter-spacing:-.035em}
+.subtitle{font-size:17px;line-height:1.8;color:var(--muted);max-width:490px;margin:0 auto}
+.rule{display:flex;align-items:center;gap:15px;max-width:480px;margin:28px auto;color:#b28b79;font-size:18px}.rule:before,.rule:after{content:"";height:1px;background:var(--line);flex:1}
+.section-head{text-align:center;margin:20px 0 25px}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose)}h2{font-size:30px;font-weight:400;margin:8px 0}
+.note-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.note{background:linear-gradient(145deg,#fffdf8,#fbf5eb);border:1px solid #eadfce;padding:25px 25px 22px;box-shadow:var(--shadow);position:relative;transform:rotate(var(--tilt,0deg))}
+.note:before{content:"";position:absolute;top:0;left:26px;width:48px;height:15px;background:#d7b9a27a;transform:translateY(-5px) rotate(-3deg)}
+.note .date{font-size:10px;letter-spacing:.16em;color:#a1816c;text-transform:uppercase}
+.note h3{font-size:23px;font-weight:400;line-height:1.2;margin:13px 0}
+.note p{font-size:16px;line-height:1.8;white-space:pre-wrap;margin:0;color:#655347}
+.signature{font-size:13px;font-style:italic;color:#9a7866;text-align:right;margin-top:20px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 18px;border:1px dashed var(--line);background:#fff9f1a8}
+.letter{margin:58px auto 0;max-width:720px;padding:30px 28px;background:#f8efe2;border:1px solid #e5d5c2;box-shadow:var(--shadow);text-align:center;position:relative}
+.letter:before{content:"";position:absolute;inset:8px;border:1px solid #e7d8c6;pointer-events:none}
+.letter p{font-size:18px;line-height:1.85;font-style:italic;margin:0;position:relative}
+.footer{text-align:center;color:#9b8777;font-size:13px;margin-top:45px;line-height:1.8}
+.admin-toggle{display:block;margin:25px auto 0;border:1px solid var(--line);background:#fff9f2;color:var(--muted);border-radius:30px;padding:9px 16px;font-size:12px;cursor:pointer}
+.panel{display:none;margin:25px auto 0;max-width:620px;background:#fffaf3;border:1px solid var(--line);padding:24px;box-shadow:var(--shadow)}
+.panel.show{display:block}.panel h2{font-size:25px}.field{display:block;margin:13px 0;color:var(--muted);font-size:13px}.field input,.field textarea{width:100%;margin-top:6px;border:1px solid var(--line);background:#fffdf9;padding:12px;color:var(--ink);border-radius:5px}.field textarea{min-height:120px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.primary,.secondary{border:0;padding:11px 17px;border-radius:4px;cursor:pointer}.primary{background:#806253;color:#fffaf3}.secondary{background:#eee3d5;color:#665346}
+.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.hidden{display:none!important}
+@media(max-width:650px){.wrap{padding-top:18px}.hero{padding:50px 8px 35px}.note-grid{grid-template-columns:1fr;gap:17px}.note{padding:23px}.letter{padding:27px 20px}.topline{font-size:10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topline"><span>Un diario que sigue escribiéndose</span><span>✿</span></div>
+  <header class="hero">
+    <div class="flower">✿　❀　✿</div>
+    <h1>Hay cosas que<br><em>me recuerdan a ti</em></h1>
+    <p class="subtitle">No sé en qué momento comenzaste a aparecer en tantas cosas de mis días, pero aquí estoy, guardando algunas de ellas para ti.</p>
+    <div class="rule">❧</div>
+    <p class="subtitle" style="font-size:14px">Pequeños pensamientos, recuerdos y casualidades.</p>
+  </header>
+
+  <section>
+    <div class="section-head"><div class="eyebrow">Entre un día y otro</div><h2>Unas cuantas cosas que quería contarte</h2></div>
+    <div id="notes" class="note-grid">
+      <article class="note" style="--tilt:-.5deg"><div class="date">Un pensamiento · 01</div><h3>Una canción cualquiera</h3><p>Hoy escuché una canción y, sin buscarlo, terminé pensando en ti. Es curioso cómo algunas melodías encuentran la manera de llevarnos a ciertas personas.</p><div class="signature">— Alguien que piensa en ti</div></article>
+      <article class="note" style="--tilt:.5deg"><div class="date">Un pensamiento · 02</div><h3>Una pequeña casualidad</h3><p>A veces basta con ver un atardecer, leer una frase o recordar una conversación para que aparezcas por aquí, en algún rincón de mis pensamientos.</p><div class="signature">— Alguien que piensa en ti</div></article>
+    </div>
+  </section>
+
+  <section class="letter">
+    <div class="eyebrow">Una nota al margen</div>
+    <p>No tienes que responder a cada pensamiento. Me basta con que sepas que, de vez en cuando, el mundo encuentra maneras curiosas de recordarme a ti.</p>
+  </section>
+
+  <div class="footer">Con cariño,<br><strong>Alguien que piensa en ti</strong><br><span style="font-size:20px;color:#b58b78">❀</span></div>
+
+  <button class="admin-toggle" id="adminToggle">Abrir mi espacio privado</button>
+  <section class="panel" id="adminPanel">
+    <h2>Tu pequeño escritorio</h2>
+    <p style="color:var(--muted);line-height:1.6;font-size:14px">Inicia sesión para publicar nuevas notas. Este espacio solo funcionará después de conectar tu proyecto de base de datos.</p>
+    <div id="loginArea">
+      <label class="field">Correo del administrador<input id="email" type="email" autocomplete="username" placeholder="tu correo"></label>
+      <label class="field">Contraseña<input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>
+      <div class="actions"><button class="primary" id="loginBtn">Iniciar sesión</button></div>
+    </div>
+    <div id="editorArea" class="hidden">
+      <label class="field">Título<input id="noteTitle" maxlength="90" placeholder="Ej. Hoy vi algo bonito"></label>
+      <label class="field">Tu pensamiento<textarea id="noteBody" maxlength="1800" placeholder="Escribe eso que te hizo recordarla..."></textarea></label>
+      <div class="actions"><button class="primary" id="publishBtn">Publicar nota</button><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
+    </div>
+    <div class="status" id="status">Aún falta conectar la base de datos para habilitar las publicaciones.</div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/*
+  CONFIGURACIÓN:
+  1. Crea un proyecto Supabase.
+  2. Pega aquí Project URL y Publishable key (o anon key antigua).
+  3. Ejecuta database.sql en el SQL Editor de Supabase.
+  Nunca pegues aquí la service_role/secret key.
+*/
+const SUPABASE_URL = "https://lkbklskynezejyoxcyri.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gCeVVKyoiT7NFLklQwoEpw_iideOQpC";
+const configured = !SUPABASE_URL.startsWith("PEGA_") && !SUPABASE_KEY.startsWith("PEGA_");
+const client = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const notesEl = document.getElementById("notes");
+const statusEl = document.getElementById("status");
+const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function renderNotes(rows){
+  if(!rows || !rows.length){notesEl.innerHTML='<div class="empty">Todavía no hay notas publicadas. A veces las historias bonitas comienzan despacio.</div>';return;}
+  notesEl.innerHTML=rows.map((n,i)=>`<article class="note" style="--tilt:${i%2?'.45':'-.45'}deg"><div class="date">${new Date(n.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})}</div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.body)}</p><div class="signature">— Alguien que piensa en ti</div></article>`).join("");
+}
+async function loadNotes(){
+  if(!client)return;
+  const {data,error}=await client.from("notes").select("id,title,body,created_at").eq("published",true).order("created_at",{ascending:false});
+  if(error){statusEl.textContent="No se pudieron cargar las notas. Revisa la configuración de la base de datos.";return;}
+  renderNotes(data);
+}
+document.getElementById("adminToggle").onclick=()=>document.getElementById("adminPanel").classList.toggle("show");
+function setLoggedIn(on){
+ document.getElementById("loginArea").classList.toggle("hidden",on);
+ document.getElementById("editorArea").classList.toggle("hidden",!on);
+}
+if(!configured){statusEl.textContent="Vista de muestra. Para publicar notas que ella pueda ver desde cualquier dispositivo, conecta Supabase siguiendo el archivo LEEME.";}
+else{
+ client.auth.getSession().then(({data})=>setLoggedIn(!!data.session));
+ client.auth.onAuthStateChange((_event,session)=>setLoggedIn(!!session));
+ loadNotes();
+}
+document.getElementById("loginBtn").onclick=async()=>{
+ if(!client){statusEl.textContent="Primero conecta Supabase siguiendo LEEME.";return;}
+ statusEl.textContent="Verificando...";
+ const {error}=await client.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
+ statusEl.textContent=error?"No se pudo iniciar sesión. Revisa el correo y la contraseña.":"Sesión iniciada.";
+};
+document.getElementById("logoutBtn").onclick=async()=>{await client?.auth.signOut();statusEl.textContent="Sesión cerrada.";};
+document.getElementById("publishBtn").onclick=async()=>{
+ if(!client){statusEl.textContent="Primero conecta Supabase.";return;}
+ const title=document.getElementById("noteTitle").value.trim(),body=document.getElementById("noteBody").value.trim();
+ if(!title||!body){statusEl.textContent="Escribe un título y el pensamiento.";return;}
+ statusEl.textContent="Publicando...";
+ const {error}=await client.from("notes").insert({title,body,published:true});
+ if(error){statusEl.textContent="No se pudo publicar. Revisa tu sesión y las políticas de la base de datos.";return;}
+ document.getElementById("noteTitle").value="";document.getElementById("noteBody").value="";
+ statusEl.textContent="Tu nota ya está publicada.";await loadNotes();
+};
+</script>
+</body>
+</html>
