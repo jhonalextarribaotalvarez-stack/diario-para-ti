@@ -11,8 +11,7 @@
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
 button,input,textarea,select{font:inherit}.wrap{width:min(920px,92%);margin:auto;padding:28px 0 70px}
 .topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
-.hero{text-align:center;padding:62px 18px 48px;position:relative}
-.flower{font-size:28px;color:#b78d7b;letter-spacing:12px}
+.hero{text-align:center;padding:62px 18px 48px;position:relative}.flower{font-size:28px;color:#b78d7b;letter-spacing:12px}
 h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700px;margin:20px auto 16px;letter-spacing:-.035em}
 .subtitle{font-size:17px;line-height:1.8;color:var(--muted);max-width:490px;margin:0 auto}
 .rule{display:flex;align-items:center;gap:15px;max-width:480px;margin:28px auto;color:#b28b79;font-size:18px}.rule:before,.rule:after{content:"";height:1px;background:var(--line);flex:1}
@@ -32,7 +31,8 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
 .admin-toggle{display:block;margin:25px auto 0;border:1px solid var(--line);background:#fff9f2;color:var(--muted);border-radius:30px;padding:9px 16px;font-size:12px;cursor:pointer}
 .panel{display:none;margin:25px auto 0;max-width:620px;background:#fffaf3;border:1px solid var(--line);padding:24px;box-shadow:var(--shadow)}
 .panel.show{display:block}.panel h2{font-size:25px}.field{display:block;margin:13px 0;color:var(--muted);font-size:13px}.field input,.field textarea{width:100%;margin-top:6px;border:1px solid var(--line);background:#fffdf9;padding:12px;color:var(--ink);border-radius:5px}.field textarea{min-height:120px;resize:vertical}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.primary,.secondary{border:0;padding:11px 17px;border-radius:4px;cursor:pointer}.primary{background:#806253;color:#fffaf3}.secondary{background:#eee3d5;color:#665346}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.primary,.secondary,.note-action{border:0;padding:11px 17px;border-radius:4px;cursor:pointer}.primary{background:#806253;color:#fffaf3}.secondary{background:#eee3d5;color:#665346}
+.note-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;position:relative}.note-action{font-size:12px;padding:8px 12px;background:#eee3d5;color:#665346}.note-action.delete{background:#f1e1dc;color:#895b54}
 .status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.hidden{display:none!important}
 @media(max-width:650px){.wrap{padding-top:18px}.hero{padding:50px 8px 35px}.note-grid{grid-template-columns:1fr;gap:17px}.note{padding:23px}.letter{padding:27px 20px}.topline{font-size:10px}}
 </style>
@@ -51,8 +51,7 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
   <section>
     <div class="section-head"><div class="eyebrow">Entre un día y otro</div><h2>Unas cuantas cosas que quería contarte</h2></div>
     <div id="notes" class="note-grid">
-      <article class="note" style="--tilt:-.5deg"><div class="date">Un pensamiento · 01</div><h3>Una canción cualquiera</h3><p>Hoy escuché una canción y, sin buscarlo, terminé pensando en ti. Es curioso cómo algunas melodías encuentran la manera de llevarnos a ciertas personas.</p><div class="signature">— Alguien que piensa en ti</div></article>
-      <article class="note" style="--tilt:.5deg"><div class="date">Un pensamiento · 02</div><h3>Una pequeña casualidad</h3><p>A veces basta con ver un atardecer, leer una frase o recordar una conversación para que aparezcas por aquí, en algún rincón de mis pensamientos.</p><div class="signature">— Alguien que piensa en ti</div></article>
+      <div class="empty">Cargando los recuerdos...</div>
     </div>
   </section>
 
@@ -66,7 +65,7 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
   <button class="admin-toggle" id="adminToggle">Abrir mi espacio privado</button>
   <section class="panel" id="adminPanel">
     <h2>Tu pequeño escritorio</h2>
-    <p style="color:var(--muted);line-height:1.6;font-size:14px">Inicia sesión para publicar nuevas notas. Este espacio solo funcionará después de conectar tu proyecto de base de datos.</p>
+    <p style="color:var(--muted);line-height:1.6;font-size:14px">Inicia sesión para publicar, editar o eliminar tus notas. Los cambios se reflejarán también en la página pública.</p>
     <div id="loginArea">
       <label class="field">Correo del administrador<input id="email" type="email" autocomplete="username" placeholder="tu correo"></label>
       <label class="field">Contraseña<input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>
@@ -75,65 +74,135 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
     <div id="editorArea" class="hidden">
       <label class="field">Título<input id="noteTitle" maxlength="90" placeholder="Ej. Hoy vi algo bonito"></label>
       <label class="field">Tu pensamiento<textarea id="noteBody" maxlength="1800" placeholder="Escribe eso que te hizo recordarla..."></textarea></label>
-      <div class="actions"><button class="primary" id="publishBtn">Publicar nota</button><button class="secondary" id="logoutBtn">Cerrar sesión</button></div>
+      <div class="actions">
+        <button class="primary" id="publishBtn">Publicar nota</button>
+        <button class="primary hidden" id="saveEditBtn">Guardar cambios</button>
+        <button class="secondary hidden" id="cancelEditBtn">Cancelar edición</button>
+        <button class="secondary" id="logoutBtn">Cerrar sesión</button>
+      </div>
     </div>
-    <div class="status" id="status">Aún falta conectar la base de datos para habilitar las publicaciones.</div>
+    <div class="status" id="status">Conectando con la base de datos...</div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/*
-  CONFIGURACIÓN:
-  1. Crea un proyecto Supabase.
-  2. Pega aquí Project URL y Publishable key (o anon key antigua).
-  3. Ejecuta database.sql en el SQL Editor de Supabase.
-  Nunca pegues aquí la service_role/secret key.
-*/
 const SUPABASE_URL = "https://lkbklskynezejyoxcyri.supabase.co";
 const SUPABASE_KEY = "sb_publishable_gCeVVKyoiT7NFLklQwoEpw_iideOQpC";
 const configured = !SUPABASE_URL.startsWith("PEGA_") && !SUPABASE_KEY.startsWith("PEGA_");
 const client = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const notesEl = document.getElementById("notes");
 const statusEl = document.getElementById("status");
-const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let isLoggedIn = false;
+let editingId = null;
+let currentNotes = [];
+
+const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setLoggedIn(on){
+  isLoggedIn = !!on;
+  document.getElementById("loginArea").classList.toggle("hidden",isLoggedIn);
+  document.getElementById("editorArea").classList.toggle("hidden",!isLoggedIn);
+  if(!isLoggedIn) cancelEdit();
+  renderNotes(currentNotes);
+}
 function renderNotes(rows){
-  if(!rows || !rows.length){notesEl.innerHTML='<div class="empty">Todavía no hay notas publicadas. A veces las historias bonitas comienzan despacio.</div>';return;}
-  notesEl.innerHTML=rows.map((n,i)=>`<article class="note" style="--tilt:${i%2?'.45':'-.45'}deg"><div class="date">${new Date(n.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})}</div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.body)}</p><div class="signature">— Alguien que piensa en ti</div></article>`).join("");
+  currentNotes = rows || [];
+  if(!currentNotes.length){
+    notesEl.innerHTML='<div class="empty">Todavía no hay notas publicadas. A veces las historias bonitas comienzan despacio.</div>';
+    return;
+  }
+  notesEl.innerHTML=currentNotes.map((n,i)=>{
+    const date = n.created_at ? new Date(n.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}) : 'Un recuerdo';
+    const controls = isLoggedIn ? `<div class="note-actions"><button class="note-action" data-edit="${escapeHTML(n.id)}">Editar</button><button class="note-action delete" data-delete="${escapeHTML(n.id)}">Eliminar</button></div>` : '';
+    return `<article class="note" style="--tilt:${i%2?'.45':'-.45'}deg"><div class="date">${escapeHTML(date)}</div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.body)}</p><div class="signature">— Alguien que piensa en ti</div>${controls}</article>`;
+  }).join("");
+  notesEl.querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>startEdit(btn.dataset.edit)));
+  notesEl.querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",()=>deleteNote(btn.dataset.delete)));
 }
 async function loadNotes(){
   if(!client)return;
   const {data,error}=await client.from("notes").select("id,title,body,created_at").eq("published",true).order("created_at",{ascending:false});
-  if(error){statusEl.textContent="No se pudieron cargar las notas. Revisa la configuración de la base de datos.";return;}
+  if(error){statusEl.textContent="No se pudieron cargar las notas. Revisa la conexión y las políticas de lectura.";return;}
   renderNotes(data);
 }
+function cancelEdit(){
+  editingId=null;
+  document.getElementById("noteTitle").value="";
+  document.getElementById("noteBody").value="";
+  document.getElementById("publishBtn").classList.remove("hidden");
+  document.getElementById("saveEditBtn").classList.add("hidden");
+  document.getElementById("cancelEditBtn").classList.add("hidden");
+}
+function startEdit(id){
+  const note=currentNotes.find(n=>String(n.id)===String(id));
+  if(!note)return;
+  editingId=note.id;
+  document.getElementById("noteTitle").value=note.title || "";
+  document.getElementById("noteBody").value=note.body || "";
+  document.getElementById("publishBtn").classList.add("hidden");
+  document.getElementById("saveEditBtn").classList.remove("hidden");
+  document.getElementById("cancelEditBtn").classList.remove("hidden");
+  statusEl.textContent="Editando: "+note.title;
+  document.getElementById("noteTitle").focus();
+  document.getElementById("adminPanel").classList.add("show");
+}
+async function deleteNote(id){
+  const note=currentNotes.find(n=>String(n.id)===String(id));
+  if(!note || !isLoggedIn)return;
+  if(!confirm(`¿Seguro que deseas eliminar la nota "${note.title}"? Esta acción no se puede deshacer.`))return;
+  statusEl.textContent="Eliminando nota...";
+  const {error}=await client.from("notes").delete().eq("id",id);
+  if(error){statusEl.textContent="No se pudo eliminar. Revisa que tu cuenta tenga permiso para borrar notas.";return;}
+  if(String(editingId)===String(id))cancelEdit();
+  statusEl.textContent="La nota se eliminó correctamente.";
+  await loadNotes();
+}
 document.getElementById("adminToggle").onclick=()=>document.getElementById("adminPanel").classList.toggle("show");
-function setLoggedIn(on){
- document.getElementById("loginArea").classList.toggle("hidden",on);
- document.getElementById("editorArea").classList.toggle("hidden",!on);
-}
-if(!configured){statusEl.textContent="Vista de muestra. Para publicar notas que ella pueda ver desde cualquier dispositivo, conecta Supabase siguiendo el archivo LEEME.";}
-else{
- client.auth.getSession().then(({data})=>setLoggedIn(!!data.session));
- client.auth.onAuthStateChange((_event,session)=>setLoggedIn(!!session));
- loadNotes();
-}
 document.getElementById("loginBtn").onclick=async()=>{
- if(!client){statusEl.textContent="Primero conecta Supabase siguiendo LEEME.";return;}
- statusEl.textContent="Verificando...";
- const {error}=await client.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
- statusEl.textContent=error?"No se pudo iniciar sesión. Revisa el correo y la contraseña.":"Sesión iniciada.";
+  if(!client){statusEl.textContent="Primero conecta Supabase.";return;}
+  statusEl.textContent="Verificando...";
+  const {error}=await client.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
+  statusEl.textContent=error?"No se pudo iniciar sesión. Revisa el correo y la contraseña.":"Sesión iniciada.";
 };
-document.getElementById("logoutBtn").onclick=async()=>{await client?.auth.signOut();statusEl.textContent="Sesión cerrada.";};
+document.getElementById("logoutBtn").onclick=async()=>{
+  if(client)await client.auth.signOut();
+  statusEl.textContent="Sesión cerrada.";
+};
+document.getElementById("cancelEditBtn").onclick=()=>{
+  cancelEdit();
+  statusEl.textContent="Edición cancelada.";
+};
 document.getElementById("publishBtn").onclick=async()=>{
- if(!client){statusEl.textContent="Primero conecta Supabase.";return;}
- const title=document.getElementById("noteTitle").value.trim(),body=document.getElementById("noteBody").value.trim();
- if(!title||!body){statusEl.textContent="Escribe un título y el pensamiento.";return;}
- statusEl.textContent="Publicando...";
- const {error}=await client.from("notes").insert({title,body,published:true});
- if(error){statusEl.textContent="No se pudo publicar. Revisa tu sesión y las políticas de la base de datos.";return;}
- document.getElementById("noteTitle").value="";document.getElementById("noteBody").value="";
- statusEl.textContent="Tu nota ya está publicada.";await loadNotes();
+  if(!client || !isLoggedIn){statusEl.textContent="Inicia sesión para publicar.";return;}
+  const title=document.getElementById("noteTitle").value.trim(),body=document.getElementById("noteBody").value.trim();
+  if(!title||!body){statusEl.textContent="Escribe un título y el pensamiento.";return;}
+  statusEl.textContent="Publicando...";
+  const {error}=await client.from("notes").insert({title,body,published:true});
+  if(error){statusEl.textContent="No se pudo publicar. Revisa tu sesión y los permisos de la base de datos.";return;}
+  cancelEdit();
+  statusEl.textContent="Tu nota ya está publicada.";
+  await loadNotes();
 };
+document.getElementById("saveEditBtn").onclick=async()=>{
+  if(!client || !isLoggedIn || editingId===null){statusEl.textContent="Inicia sesión para editar.";return;}
+  const title=document.getElementById("noteTitle").value.trim(),body=document.getElementById("noteBody").value.trim();
+  if(!title||!body){statusEl.textContent="Escribe un título y el pensamiento.";return;}
+  statusEl.textContent="Guardando cambios...";
+  const {error}=await client.from("notes").update({title,body}).eq("id",editingId);
+  if(error){statusEl.textContent="No se pudieron guardar los cambios. Revisa que tu cuenta tenga permiso para editar notas.";return;}
+  cancelEdit();
+  statusEl.textContent="Los cambios se guardaron correctamente.";
+  await loadNotes();
+};
+if(!configured){
+  statusEl.textContent="Falta configurar la conexión con Supabase.";
+}else{
+  client.auth.getSession().then(({data,error})=>{
+    if(error)statusEl.textContent="No se pudo comprobar la sesión.";
+    setLoggedIn(!!data?.session);
+  });
+  client.auth.onAuthStateChange((_event,session)=>setLoggedIn(!!session));
+  loadNotes();
+}
 </script>
 </body>
 </html>
