@@ -53,6 +53,11 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.primary,.secondary,.note-action{border:0;padding:11px 17px;border-radius:4px;cursor:pointer}.primary{background:#806253;color:#fffaf3}.secondary{background:#eee3d5;color:#665346}
 .note-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;position:relative}.note-action{font-size:12px;padding:8px 12px;background:#eee3d5;color:#665346}.note-action.delete{background:#f1e1dc;color:#895b54}
 .status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.hidden{display:none!important}
+ .privacy-note{max-width:540px;margin:14px auto 0;text-align:center;color:#9b8777;font:10px/1.5 Arial,sans-serif;opacity:.8}
+.visit-stats{margin-top:22px;padding:18px;background:#f8efe2;border:1px solid #e5d5c2}
+.visit-stats h3{margin:0 0 10px;font-size:19px;font-weight:400}
+.visit-stats p,.visit-stats li{font-size:13px;line-height:1.7;color:var(--muted)}
+.visit-stats ul{padding-left:20px;margin:8px 0 14px}
 @media(max-width:650px){.wrap{padding-top:18px}.hero{padding:50px 8px 35px}.note-grid{grid-template-columns:1fr;gap:17px}.note{padding:23px}.letter{padding:27px 20px}.topline{font-size:10px}}
 </style>
 </head>
@@ -80,6 +85,7 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
   </section>
 
   <div class="footer">Con cariño,<br><strong>Alguien que piensa en ti</strong><br><span style="font-size:20px;color:#b58b78">❀</span></div>
+  <p class="privacy-note">Esta página registra de forma anónima las visitas y las notas que se muestran, para conocer cómo se utiliza.</p>
 
   <button class="admin-toggle" id="adminToggle">Abrir mi espacio privado</button>
   <section class="panel" id="adminPanel">
@@ -103,6 +109,12 @@ h1{font-size:clamp(38px,7vw,66px);font-weight:400;line-height:1.05;max-width:700
       </div>
     </div>
     <div class="status" id="status">Conectando con la base de datos...</div>
+    <section id="visitStats" class="visit-stats hidden">
+      <h3>Visitas de la página</h3>
+      <p id="visitStatsSummary">Inicia sesión para consultar las estadísticas.</p>
+      <div id="visitStatsNotes"></div>
+      <button class="secondary" id="refreshStatsBtn" type="button">Actualizar estadísticas</button>
+    </section>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -119,6 +131,10 @@ let currentNotes = [];
 let selectedPhotos = [];
 let selectedVideo = null;
 let videoPreviewUrl = null;
+let trackingEnabled = false;
+let noteObserver = null;
+const trackedNoteIds = new Set();
+const noteViewTimers = new Map();
 
 const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setLoggedIn(on){
@@ -141,10 +157,81 @@ function renderNotes(rows){
     const photoMarkup = photos.length ? `<div class="photo-layout ${photos.length===1?'one':photos.length===2?'two':'three'}">${photos.map(url=>`<img src="${escapeHTML(url)}" alt="Fotografía de este recuerdo" loading="lazy">`).join("")}</div>` : '';
     const videoUrl = typeof n.video_url === 'string' && /^https:\/\//i.test(n.video_url) ? n.video_url : '';
     const videoMarkup = videoUrl ? `<div class="video-frame"><video src="${escapeHTML(videoUrl)}" controls playsinline preload="metadata" aria-label="Video de este recuerdo"></video><div class="video-caption">Un instante para recordar</div></div>` : '';
-    return `<article class="note" style="--tilt:${i%2?'.45':'-.45'}deg"><div class="date">${escapeHTML(date)}</div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.body)}</p>${photoMarkup}${videoMarkup}<div class="signature">— Alguien que piensa en ti</div>${controls}</article>`;
+    return `<article class="note" data-track-note="${escapeHTML(n.id)}" style="--tilt:${i%2?'.45':'-.45'}deg"><div class="date">${escapeHTML(date)}</div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.body)}</p>${photoMarkup}${videoMarkup}<div class="signature">— Alguien que piensa en ti</div>${controls}</article>`;
   }).join("");
   notesEl.querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>startEdit(btn.dataset.edit)));
   notesEl.querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",()=>deleteNote(btn.dataset.delete)));
+  observeVisibleNotes();
+}
+async function recordVisit(eventType, noteId=null){
+  if(!client)return;
+  const {error}=await client.from("diary_visits").insert({
+    event_type:eventType,
+    note_id:noteId===null ? null : String(noteId)
+  });
+  if(error)console.warn("No se pudo registrar la visita anónima.",error);
+}
+function observeVisibleNotes(){
+  if(!trackingEnabled || !("IntersectionObserver" in window))return;
+  if(noteObserver)noteObserver.disconnect();
+  noteObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      const id=entry.target.dataset.trackNote;
+      if(!id || trackedNoteIds.has(id))return;
+      if(entry.isIntersecting && entry.intersectionRatio>=0.6){
+        if(!noteViewTimers.has(id)){
+          const timer=setTimeout(()=>{
+            trackedNoteIds.add(id);
+            noteViewTimers.delete(id);
+            recordVisit("note_open",id);
+          },1200);
+          noteViewTimers.set(id,timer);
+        }
+      }else if(noteViewTimers.has(id)){
+        clearTimeout(noteViewTimers.get(id));
+        noteViewTimers.delete(id);
+      }
+    });
+  },{threshold:[0,0.6,1]});
+  notesEl.querySelectorAll("[data-track-note]").forEach(note=>noteObserver.observe(note));
+}
+async function loadVisitStats(){
+  if(!client || !isLoggedIn)return;
+  const summary=document.getElementById("visitStatsSummary");
+  const notesBox=document.getElementById("visitStatsNotes");
+  summary.textContent="Cargando estadísticas...";
+  notesBox.innerHTML="";
+  const [pageResult,noteResult,lastResult]=await Promise.all([
+    client.from("diary_visits").select("*",{count:"exact",head:true}).eq("event_type","page_view"),
+    client.from("diary_visits").select("note_id,created_at").eq("event_type","note_open").order("created_at",{ascending:false}).limit(500),
+    client.from("diary_visits").select("created_at").eq("event_type","page_view").order("created_at",{ascending:false}).limit(1)
+  ]);
+  if(pageResult.error || noteResult.error || lastResult.error){
+    summary.textContent="No se pudieron cargar las estadísticas. Comprueba que ejecutaste el SQL de visitas.";
+    return;
+  }
+  const totalNotes=(noteResult.data||[]).length;
+  const lastVisit=lastResult.data?.[0]?.created_at
+    ? new Date(lastResult.data[0].created_at).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"})
+    : "Todavía no hay visitas registradas";
+  summary.textContent=`Cargas de la página: ${pageResult.count ?? 0}. Notas visualizadas: ${totalNotes}. Última visita: ${lastVisit}.`;
+  const counts={};
+  (noteResult.data||[]).forEach(row=>{
+    if(row.note_id)counts[row.note_id]=(counts[row.note_id]||0)+1;
+  });
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){
+    notesBox.innerHTML="<p>Aún no hay notas registradas como visualizadas.</p>";
+    return;
+  }
+  const titleById=new Map(currentNotes.map(note=>[String(note.id),note.title]));
+  const list=document.createElement("ul");
+  entries.forEach(([id,count])=>{
+    const item=document.createElement("li");
+    item.textContent=`${titleById.get(String(id)) || "Nota"}: ${count} visualización(es)`;
+    list.appendChild(item);
+  });
+  notesBox.appendChild(list);
 }
 async function loadNotes(){
   if(!client)return;
@@ -291,14 +378,20 @@ async function deleteNote(id){
   await loadNotes();
 }
 document.getElementById("adminToggle").onclick=()=>document.getElementById("adminPanel").classList.toggle("show");
+document.getElementById("refreshStatsBtn").onclick=loadVisitStats;
 document.getElementById("loginBtn").onclick=async()=>{
   if(!client){statusEl.textContent="Primero conecta Supabase.";return;}
   statusEl.textContent="Verificando...";
   const {error}=await client.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
   statusEl.textContent=error?"No se pudo iniciar sesión. Revisa el correo y la contraseña.":"Sesión iniciada.";
+  if(!error){
+    document.getElementById("visitStats").classList.remove("hidden");
+    loadVisitStats();
+  }
 };
 document.getElementById("logoutBtn").onclick=async()=>{
   if(client)await client.auth.signOut();
+  document.getElementById("visitStats").classList.add("hidden");
   statusEl.textContent="Sesión cerrada.";
 };
 document.getElementById("cancelEditBtn").onclick=()=>{
@@ -358,6 +451,15 @@ if(!configured){
   client.auth.getSession().then(({data,error})=>{
     if(error)statusEl.textContent="No se pudo comprobar la sesión.";
     setLoggedIn(!!data?.session);
+    trackingEnabled=!data?.session;
+    if(trackingEnabled){
+      recordVisit("page_view");
+      observeVisibleNotes();
+    }
+    if(data?.session){
+      document.getElementById("visitStats").classList.remove("hidden");
+      loadVisitStats();
+    }
   });
   client.auth.onAuthStateChange((_event,session)=>setLoggedIn(!!session));
   loadNotes();
